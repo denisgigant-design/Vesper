@@ -96,6 +96,7 @@ function motion(){
   const label=paused?'Play':'Pause';
   $('#motion').setAttribute('aria-label',label+' motion');$('#motion span').textContent=label;
   $('#motionIcon').setAttribute('d',paused?'M10 7.7l6 4.3-6 4.3z':'M10 8v8m4-8v8');
+  $('#turn').setAttribute('aria-label',paused?'Rotate selected bottle 45 degrees':'Rotate selected bottle 360 degrees');
   showroom.pause(paused);
 }
 $('#motion').onclick=()=>{paused=!paused;motion();};

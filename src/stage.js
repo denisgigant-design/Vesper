@@ -63,7 +63,7 @@ export function stage(ui){
     travel=0;burst=1;
     spinTarget=null;
     for(const b of bottles){
-      b.opened=false;b.angle=Math.atan2(Math.sin(b.angle),Math.cos(b.angle));b.spin=0;
+      b.opened=false;b.angle=paused?0:Math.atan2(Math.sin(b.angle),Math.cos(b.angle));b.spin=0;
     }
     ui.changed(id);ui.lid(false);invalidate();
   }
@@ -74,6 +74,7 @@ export function stage(ui){
   }
   function whirl(){
     const b=bottles[selected];
+    b.spin=0;
     if(paused){b.angle+=TAU/8;invalidate();return;}
     spinTarget={b,start:b.angle,t:0,end:TAU*(Math.floor(b.angle/TAU+.35)+1)};
     burst=1;invalidate();
@@ -117,7 +118,7 @@ export function stage(ui){
       const lift=ease(b.lift);
       const swing=spinTarget?.b===b?Math.sin(spinTarget.t*Math.PI):0;
       const scale=(1+(sideScale-1)*side)*(1-(portrait?.094:small?.161:.13)*lift)*(1-.028*opening);
-      if(!paused&&!drag&&Math.abs(b.spin)>.004){
+      if(!paused&&!drag&&spinTarget?.b!==b&&Math.abs(b.spin)>.004){
         b.angle+=b.spin*dt;b.spin*=Math.exp(-dt*4.8);
       }else if(!paused&&drag?.b!==b&&spinTarget?.b!==b){
         b.angle=Math.atan2(Math.sin(b.angle),Math.cos(b.angle));
@@ -134,14 +135,16 @@ export function stage(ui){
       b.cap.rotation.y=lift*1.25;
       b.cap.rotation.z=-lift*.088;
       b.cap.position.x=lift*.063;
-      b.group.updateMatrixWorld();
       if(b.id===selected){
-        projected.set(b.id===2?.475:.616,b.cap.position.y+.38,0);
-        projected.applyMatrix4(b.group.matrixWorld).project(camera);
+        // Anchor to a camera-facing edge so the control stays outside the cap
+        // during both free rotation and the automated turn.
+        const reach=(b.id===2?.486:.635)+lift*.11;
+        projected.set(x+reach*scale,floatY+(b.cap.position.y+.38)*scale,z);
+        projected.project(camera);
         const left=clamp((projected.x+1)*w*.5+5,4,w-capButton.offsetWidth-9);
         capButton.style.left=left.toFixed(1)+'px';
         capButton.style.top=((1-projected.y)*h*.5).toFixed(1)+'px';
-        const show=travel>.8;
+        const show=travel>.8&&swing<.12;
         capButton.style.opacity=show?'1':'0';
         capButton.style.pointerEvents=show?'auto':'none';
       }
