@@ -1,0 +1,16 @@
+{
+  "name": "vesper-parfums",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --target=es2020 --minify --outfile=vesper.js --legal-comments=none",
+    "start": "python3 -m http.server 8800"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11"
+  }
+}

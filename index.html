@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#110308">
+  <meta name="description" content="Explore Iris, Rose and Ambre in Vesper’s interactive 3D perfume collection.">
+  <title>Vesper — Parfums</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vesper.js"></script>
+</head>
+<body>
+  <main>
+    <div id="garden" aria-hidden="true"></div>
+    <canvas id="scene" aria-label="Three perfume bottles. Tap a bottle to select it, drag to rotate, or tap its cap to open. You can also use the controls below."></canvas>
+    <div id="still" hidden></div>
+    <div class="shade"></div>
+    <header>
+      <button id="sound" class="micro utility" aria-label="Sound" aria-pressed="false">
+        <svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4M6.4 6v12M10.8 2v20M15.2 7v10M19.6 5v14M24 10v4"/></svg>
+        <span>Sound off</span>
+      </button>
+      <div class="brand">VESPER<span>PARFUMS</span></div>
+      <button class="micro utility" id="basket" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 26" aria-hidden="true"><path d="M3.3 7.7h17.4L22 24H2L3.3 7.7Zm4.2 2.4V6.2C7.5.1 16.5.1 16.5 6.2v3.9"/></svg>
+        <span>Basket</span><span id="count">0</span>
+      </button>
+    </header>
+    <button id="cap" class="micro" aria-pressed="false">
+      <i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10l5-5 5 5M10 5v11"/></svg></i><span>Lift cap</span>
+    </button>
+    <div class="dock" aria-label="Fragrance controls">
+      <div class="product">
+        <button id="prev" class="arrow" aria-label="Previous perfume"><svg viewBox="0 0 44 24"><path d="M43 12H2M13 2 2 12l11 10"/></svg></button>
+        <h1 id="scent" aria-live="polite">Rose</h1>
+        <button id="next" class="arrow" aria-label="Next perfume"><svg viewBox="0 0 44 24"><path d="M1 12h41M31 2l11 10-11 10"/></svg></button>
+      </div>
+      <p class="micro" id="notes">Damask rose · Lychee · Musk</p>
+      <div class="shop">
+        <div id="volumes" role="group" aria-label="Bottle size">
+          <button data-size="0" aria-pressed="false">30 ml</button>
+          <button data-size="1" aria-pressed="true">50 ml</button>
+          <button data-size="2" aria-pressed="false">100 ml</button>
+        </div>
+        <button class="add" id="add"><span>Add to basket</span><i></i><span id="price">€95</span></button>
+      </div>
+    </div>
+    <button id="turn" class="micro utility" aria-label="Rotate selected bottle 360 degrees">
+      <svg viewBox="0 0 32 24"><path d="M8 16c-4-1-6-3-6-5.3C2 7 8 4 16 4s14 3 14 6.7S24 18 15 18m4-4-5 4 5 4"/></svg>
+      <span>Drag to rotate</span>
+    </button>
+    <button id="motion" class="utility micro" aria-label="Pause motion">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6"/><path id="motionIcon" d="M10 8v8m4-8v8"/></svg>
+      <span>Pause</span>
+    </button>
+    <div id="added" role="status" aria-live="polite"></div>
+    <noscript>Enable JavaScript to explore the Vesper collection.</noscript>
+  </main>
+  <dialog id="bag" aria-labelledby="bag-title">
+    <div class="bag-wrap">
+      <div class="bag-title">
+        <h2 id="bag-title">Your basket</h2>
+        <button id="close" aria-label="Close basket" autofocus><svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
+      </div>
+      <div id="lines"></div>
+      <div class="subtotal"><span>Subtotal</span><output id="subtotal"></output></div>
+      <button class="add" id="continue">Continue exploring</button>
+    </div>
+  </dialog>
+</body>
+</html>
