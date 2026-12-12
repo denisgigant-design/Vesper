@@ -26,38 +26,38 @@ const all=Object.values(fields).flat();
 const initial=Object.fromEntries(all.map(([id,,v=100])=>[id,v]));
 const defaults=[
   {
-    "key": 100,
-    "angle": 0,
-    "elevation": 0,
-    "keyTemp": 0,
-    "fill": 100,
-    "rim": 100,
+    "key": 125,
+    "angle": 17,
+    "elevation": 83,
+    "keyTemp": 12,
+    "fill": 129,
+    "rim": 118,
     "glassLight": 100,
-    "shine": 100,
-    "liquid": 100,
-    "density": 100,
-    "transmission": 88,
-    "stemLight": 112,
-    "capLight": 100,
-    "metallic": 100,
-    "letterGlow": 100,
-    "exposure": 100,
+    "shine": 101,
+    "liquid": 103,
+    "density": 145,
+    "transmission": 0,
+    "stemLight": 108,
+    "capLight": 97,
+    "metallic": 128,
+    "letterGlow": 110,
+    "exposure": 114,
     "warmth": 0,
-    "glowHue": 0,
-    "neon": 100,
-    "sign": 0,
-    "beam": 75,
+    "glowHue": 9,
+    "neon": 150,
+    "sign": 122,
+    "beam": 59,
     "beamX": 50,
-    "beamY": 45,
-    "shadow": 100,
-    "floorLight": 100,
-    "reflection": 100,
-    "smoke": 84,
-    "smokeLight": 100,
-    "speed": 82,
+    "beamY": 49,
+    "shadow": 157,
+    "floorLight": 71,
+    "reflection": 146,
+    "smoke": 130,
+    "smokeLight": 64,
+    "speed": 122,
     "response": 100,
-    "petals": 86,
-    "petalLight": 100
+    "petals": 150,
+    "petalLight": 125
   },
   {
     "key": 141,
@@ -181,7 +181,7 @@ const clean=(input,index)=>{
   return values;
 };
 function load(i){
-  try{return clean(JSON.parse(localStorage.getItem('vesper.lights.v3.'+names[i])),i);}
+  try{return clean(JSON.parse(localStorage.getItem('vesper.lights.v4.'+names[i])),i);}
   catch{return {...defaults[i]};}
 }
 const profiles=names.map((_,i)=>load(i));
@@ -272,7 +272,7 @@ grip.onlostpointercapture=()=>{dragging=null;};
 window.addEventListener('resize',keepOnScreen);
 function save(){
   try{
-    localStorage.setItem('vesper.lights.v3.'+names[index],JSON.stringify(profiles[index]));
+    localStorage.setItem('vesper.lights.v4.'+names[index],JSON.stringify(profiles[index]));
     dirty.delete(index);status.textContent='Saved here';
   }catch{status.textContent='Use Export all';}
 }
