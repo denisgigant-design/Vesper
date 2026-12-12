@@ -52,7 +52,7 @@ const defaults=[
     "shadow": 157,
     "floorLight": 71,
     "reflection": 146,
-    "smoke": 130,
+    "smoke": 114,
     "smokeLight": 64,
     "speed": 122,
     "response": 100,
@@ -181,7 +181,7 @@ const clean=(input,index)=>{
   return values;
 };
 function load(i){
-  try{return clean(JSON.parse(localStorage.getItem('vesper.lights.v4.'+names[i])),i);}
+  try{return clean(JSON.parse(localStorage.getItem('vesper.lights.v5.'+names[i])),i);}
   catch{return {...defaults[i]};}
 }
 const profiles=names.map((_,i)=>load(i));
@@ -272,7 +272,7 @@ grip.onlostpointercapture=()=>{dragging=null;};
 window.addEventListener('resize',keepOnScreen);
 function save(){
   try{
-    localStorage.setItem('vesper.lights.v4.'+names[index],JSON.stringify(profiles[index]));
+    localStorage.setItem('vesper.lights.v5.'+names[index],JSON.stringify(profiles[index]));
     dirty.delete(index);status.textContent='Saved here';
   }catch{status.textContent='Use Export all';}
 }
