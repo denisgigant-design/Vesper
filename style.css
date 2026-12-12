@@ -324,3 +324,8 @@ body.paused *{animation-play-state:paused!important}
 @keyframes flare{28%{opacity:calc(var(--beam)*(var(--intensity,.64) + var(--response)*.38))}}
 #collection .set:before{--intensity:.36;opacity:calc(var(--beam)*var(--intensity))}
 #collection .set{filter:brightness(var(--exposure))}
+/* Keep the lift label inside the gap between neighbouring stoppers. */
+@media (orientation:landscape) and (min-height:481px){
+  #collection .cap{--leader:clamp(16px,2.1vw,42px)}
+  #collection .cap span{position:absolute;left:calc(var(--leader) + 16px);top:100%;transform:translateX(-50%)}
+}
