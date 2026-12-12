@@ -1,7 +1,7 @@
 import { Mesh, ShaderMaterial, PlaneGeometry, Scene, OrthographicCamera, DataTexture,
-  LinearFilter, RepeatWrapping, RedFormat, WebGLRenderTarget, 
+  LinearFilter, RepeatWrapping, RedFormat, WebGLRenderTarget,
   DoubleSide, Vector3 } from 'three';
-import { clock } from './materials.js';
+import { clock,lightRig } from './materials.js';
 const plane = /* glsl */`
 varying vec2 v;
 void main(){
@@ -25,12 +25,12 @@ export function atmosphere(){
   const ortho=new OrthographicCamera(-1,1,1,-1,0,2);
   ortho.position.z=1;
   const fogScene=new Scene();
-  const uniforms={noiseMap:{value:noise},time:clock, portrait:{value:0},gust:{value:0},tint:{value:new Vector3(1,.55,.49)}};
+  const uniforms={noiseMap:{value:noise},time:{value:0},level:{value:.65},amount:{value:1},brightness:{value:1},solo:{value:0},portrait:{value:0},gust:{value:0},tint:{value:new Vector3(1,.55,.49)}};
   const source=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
     vertexShader:plane,uniforms,fragmentShader:/* glsl */`
     varying vec2 v;
     uniform sampler2D noiseMap;
-    uniform float time,portrait,gust;
+    uniform float time,portrait,gust,amount,brightness,level,solo;
     uniform vec3 tint;
     float noise(vec2 p){
         vec2 s=fract(p);
@@ -60,16 +60,30 @@ export function atmosphere(){
         float wisp=exp(-folds*24.)+.39*exp(-abs(folds-.134)*41.);
         float gauze=exp(-abs(k-.25)*14.)*.5+exp(-k*5.);
         float fade=smoothstep(-.03,.22,u)*(1.-smoothstep(.32,.68,u));
-        return (mist*.65+(gauze*.38+wisp*.83)*exp(-k*k*2.7)) *fade;
+        return (mist*.64+(gauze*.47+wisp*.61)*exp(-k*k*2.1)) *fade;
     }
     void main(){
-       vec2 p=v-vec2(.5,.253+.105*portrait);
-       p.x*=mix(1.56,1.08,portrait);
+       vec2 p=v-vec2(.5,1.-level);
+       p.x*=mix(1.62,1.04,portrait);
        float t=time*.142;
        float a=plume(p,t,-1.)+plume(p,t*.83+19.,1.);
-       a+=.29*plume(p*vec2(1.9,1.1),t*.72+11.,1.);
-       a*=smoothstep(.0,.11,v.x)*smoothstep(.0,.11,1.-v.x);
-       gl_FragColor=vec4(vec3(.58,.43,.45)+tint*.42,min(.62,(1.-exp(-a*1.22))*.63));
+       a*=1.-.21*solo;
+       // Low mist rolls toward the camera from the steps. A touch pushes
+       // a second puff out of the lit centre near the atomiser and base.
+       if(abs(p.y)<.305){
+          vec2 pos=vec2(abs(p.x)*4.8-t*.65,p.y*6.4+sin(p.x*9.+t)*.32);
+          float billow=flow(pos*.88+vec2(13.,t*.74));
+          float eddy=flow(pos*1.52+billow+vec2(t*.54,-.73*t));
+          float ctrl=p.y+.049*solo+.062*billow+.045*eddy;
+          float cloud=exp(-ctrl*ctrl*136.)*smoothstep(-.4,.51,eddy+billow);
+          float banks=smoothstep(.04,.26,abs(p.x));
+          a+=(.58+1.11*solo+gust)*banks*cloud;
+          a+=gust*.6*exp(-abs(p.y-.05+eddy*.068)*13.)*smoothstep(.0,.13,abs(p.x));
+       }
+       a*=smoothstep(.0,.055,v.x)*smoothstep(.0,.055,1.-v.x);
+       float powder=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
+       vec3 glow=mix(vec3(.79,.74,.77),tint,.49)+.13*gust;
+       gl_FragColor=vec4(glow*brightness, min(.82,(1.-exp(-a*amount*1.52))*(.63+.04*powder)));
     }`
   }));
   fogScene.add(source);
@@ -77,10 +91,10 @@ export function atmosphere(){
   const screen=new Scene();
   const quad=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({
     uniforms:{mist:{value:target.texture}},transparent:true,depthTest:false,depthWrite:false,vertexShader:plane,
-    fragmentShader:'varying vec2 v;uniform sampler2D mist;void main(){gl_FragColor=texture2D(mist,v);}' 
+    fragmentShader:'varying vec2 v;uniform sampler2D mist;void main(){gl_FragColor=texture2D(mist,v);}'
   }));
   screen.add(quad);
-  let prev=-1;
+  let prev=-1,previousRoom=-1,previousSmoke=-1,previousLight=-1;
   return {
     uniforms,
     resize(w,h,portrait){
@@ -88,12 +102,12 @@ export function atmosphere(){
       target.setSize(Math.round(w*size),Math.round(h*size));
       uniforms.portrait.value=portrait?1:0;prev=-1;
     },
-    draw(renderer){
-      if(clock.value-prev>1/30||prev<0){
+    draw(renderer,room){
+      if(clock.value-prev>=1/32||prev<0||room!==previousRoom||previousSmoke!==uniforms.amount.value||previousLight!==uniforms.brightness.value){
+        previousRoom=room;previousSmoke=uniforms.amount.value;previousLight=uniforms.brightness.value;
         renderer.setRenderTarget(target);renderer.clear();renderer.render(fogScene,ortho);
         renderer.setRenderTarget(null);prev=clock.value;
       }
-      renderer.clear();
       renderer.render(screen,ortho);
       renderer.clearDepth();
     }
@@ -104,8 +118,8 @@ export function grounding(id){
   const tone=[[.66,.35,1],[1,.035,.075],[1,.37,.025]][id];
   const ground=new Mesh(new PlaneGeometry(4.9,4.7),new ShaderMaterial({
     transparent:true,depthWrite:false,
-    uniforms:{tint:{value:new Vector3(...tone)}},vertexShader:plane,fragmentShader:/* glsl */`
-    uniform vec3 tint;
+    uniforms:{floorLight:lightRig.floorLight,tint:{value:new Vector3(...tone)}},vertexShader:plane,fragmentShader:/* glsl */`
+    uniform vec3 tint;uniform float floorLight;
     varying vec2 v;
     void main(){
       vec2 p=v-.5;
@@ -114,7 +128,7 @@ export function grounding(id){
       float shadow=exp(-dot(p,p*vec2(25.,60.)))*.95;
       float light=.51*exp(-pow(abs(d-.68)*3.1,2.))*smoothstep(-.03,.16,-p.y);
       light+=.38*exp(-pow(abs(d-.57)*4.,2.));
-      gl_FragColor=vec4(tint*light, min(1.,a+shadow));
+      gl_FragColor=vec4(tint*light*floorLight, min(1.,a+shadow));
     }`
   }));
   ground.rotation.x=-Math.PI*.5;ground.position.y=-.006;
@@ -155,16 +169,19 @@ export function petalDrift(scene){
     let m=new Mesh(geo,mat);
     scene.add(m);return m;
   });
-  return function fall(t,span,top,burst){
+  return function fall(t,span,top,burst,room,strength){
     items.forEach((m,i)=>{
       const a=i*41.571;
       const f=(t*(.049+.011*Math.sin(a))+i*.38196)%1;
       const p=.22*Math.sin(7*f+a)+.21*Math.sin(f*13+a);
+      const color=room===0?(i%4===0?[1,.61,.58]:i%4===1?[.72,.27,.39]:[.86,.07,.17]):
+        room===1?[.76,.54,.97]:room===2?[.82,.094,.19]:[1,.74,.28];
+      m.material.uniforms.tint.value.fromArray(color);
       m.position.set((i%2?1:-1)*span*(.12+.27*Math.abs(Math.sin(a)))+p+.16*burst*Math.cos(a),
         (top+.45)*(1-f),i%4===0?.85:-1.6-.81*Math.cos(a));
       m.rotation.set(a+f*7.6,Math.sin(a+f*9)*1.84,a+f*5.6);
-      m.scale.setScalar(.078+.047*Math.sin(a));
-      m.material.uniforms.fade.value=.84*Math.min(1,f*7,(1-f)*9);
+      m.scale.setScalar((.078+.047*Math.sin(a))*(room===3?.24:1));
+      m.material.uniforms.fade.value=strength*.9*Math.min(1,f*7,(1-f)*9);
     });
   };
 }

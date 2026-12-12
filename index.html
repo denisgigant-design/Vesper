@@ -11,23 +11,31 @@
   <script defer src="vesper.js"></script>
 </head>
 <body>
-  <main>
-    <div id="garden" aria-hidden="true"></div>
-    <canvas id="scene" aria-label="Three perfume bottles. Tap a bottle to select it, drag to rotate, or tap its cap to open. You can also use the controls below."></canvas>
-    <div id="still" hidden></div>
-    <div class="shade"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
     <header>
+      <div class="tools">
       <button id="sound" class="micro utility" aria-label="Sound" aria-pressed="false">
         <svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" aria-hidden="true"><path d="M2 10v4M6.4 6v12M10.8 2v20M15.2 7v10M19.6 5v14M24 10v4"/></svg>
         <span>Sound off</span>
       </button>
-      <div class="brand">VESPER<span>PARFUMS</span></div>
+          <button id="motion" class="utility micro" aria-label="Pause motion">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6"/><path id="motionIcon" d="M10 8v8m4-8v8"/></svg>
+      <span>Pause</span>
+    </button>
+    </div>
+      <a class="brand" aria-label="Vesper collection" href="#collection">VESPER<span>PARFUMS</span></a>
       <button class="micro utility" id="basket" aria-haspopup="dialog">
         <svg viewBox="0 0 24 26" aria-hidden="true"><path d="M3.3 7.7h17.4L22 24H2L3.3 7.7Zm4.2 2.4V6.2C7.5.1 16.5.1 16.5 6.2v3.9"/></svg>
         <span>Basket</span><span id="count">0</span>
       </button>
     </header>
-    <button id="cap" class="micro" aria-pressed="false">
+  <div id="added" role="status" aria-live="polite"></div>
+  <main class="stage" id="collection">
+    <div class="set" id="garden" aria-hidden="true"></div>
+    <div class="hit" role="img" aria-label="Tap a perfume to select and turn it. Drag to rotate or tap a cap to lift it."></div>
+    <div id="still" hidden></div>
+    <div class="shade"></div>
+    <button id="cap" class="cap micro" aria-pressed="false">
       <i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10l5-5 5 5M10 5v11"/></svg></i><span>Lift cap</span>
     </button>
     <div class="dock" aria-label="Fragrance controls">
@@ -38,7 +46,7 @@
       </div>
       <p class="micro" id="notes">Damask rose · Lychee · Musk</p>
       <div class="shop">
-        <div id="volumes" role="group" aria-label="Bottle size">
+        <div id="volumes" class="volumes" role="group" aria-label="Bottle size">
           <button data-size="0" aria-pressed="false">30 ml</button>
           <button data-size="1" aria-pressed="true">50 ml</button>
           <button data-size="2" aria-pressed="false">100 ml</button>
@@ -50,13 +58,132 @@
       <svg viewBox="0 0 32 24"><path d="M8 16c-4-1-6-3-6-5.3C2 7 8 4 16 4s14 3 14 6.7S24 18 15 18m4-4-5 4 5 4"/></svg>
       <span>Drag to rotate</span>
     </button>
-    <button id="motion" class="utility micro" aria-label="Pause motion">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6"/><path id="motionIcon" d="M10 8v8m4-8v8"/></svg>
-      <span>Pause</span>
-    </button>
-    <div id="added" role="status" aria-live="polite"></div>
+    <a class="explore micro" href="#rose" id="discover"><span>Explore Rose</span><svg viewBox="0 0 20 20"><path d="M3 6l7 7 7-7"/></svg></a>
     <noscript>Enable JavaScript to explore the Vesper collection.</noscript>
   </main>
+
+  <article class="chapter iris" aria-label="Iris perfume">
+    <div class="ribbon" aria-hidden="true"><div> <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 01 &nbsp; IRIS</div></div>
+    <a class="banner" href="#iris">
+      <img src="assets/iris-note.webp" loading="lazy" decoding="async" alt=""/>
+      <div class="story">
+        <div class="micro">01 &nbsp; / &nbsp; Iris</div>
+        <h2>Iris pallida</h2><p>Cool violet petals give way to a powdery iris heart. Sandalwood lingers on the skin.</p>
+        <span class="micro">Enter Iris &nbsp; ↘</span>
+      </div>
+    </a>
+    <section class="stage solo" id="iris" data-product="0" aria-label="Iris 3D showroom">
+      <div class="set"></div><div class="illumination"></div>
+      <div class="hit" role="img" aria-label="Interactive Iris bottle. Tap to turn, drag to rotate, or lift its cap."></div>
+      <img class="poster" src="assets/iris.webp" loading="lazy" alt="Iris bottle" hidden>
+      <div class="shade"></div>
+      <button class="cap micro" aria-pressed="false">
+      <i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10l5-5 5 5M10 5v11"/></svg></i><span>Lift cap</span>
+    </button>
+      <h2 class="sign">Iris</h2>
+      <div class="purchase">
+        <div class="sequence"><a href="#ambre" aria-label="View Ambre"><svg viewBox="0 0 36 20"><path d="M35 10H2M11 1l-9 9 9 9"/></svg></a>
+        <p class="micro">Iris pallida · Violet · Sandalwood</p>
+        <a href="#rose" aria-label="View Rose"><svg viewBox="0 0 36 20"><path d="M1 10h33M25 1l9 9-9 9"/></svg></a></div>
+        <div class="shop">
+        <div class="volumes" role="group" aria-label="Bottle size">
+          <button data-size="0" aria-pressed="false">30 ml</button>
+          <button data-size="1" aria-pressed="true">50 ml</button>
+          <button data-size="2" aria-pressed="false">100 ml</button>
+        </div>
+        <button class="add" data-add><span>Add to basket</span><i></i><span class="price">€85</span></button>
+      </div>
+      </div>
+    </section>
+  </article>
+
+  <article class="chapter rose" aria-label="Rose perfume">
+    <div class="ribbon" aria-hidden="true"><div> <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 02 &nbsp; ROSE</div></div>
+    <a class="banner" href="#rose">
+      <img src="assets/rose-note.webp" loading="lazy" decoding="async" alt=""/>
+      <div class="story">
+        <div class="micro">02 &nbsp; / &nbsp; Rose</div>
+        <h2>Damask rose</h2><p>A spark of lychee cuts through the velvet of damask rose. A soft musk follows.</p>
+        <span class="micro">Enter Rose &nbsp; ↘</span>
+      </div>
+    </a>
+    <section class="stage solo" id="rose" data-product="1" aria-label="Rose 3D showroom">
+      <div class="set"></div><div class="illumination"></div>
+      <div class="hit" role="img" aria-label="Interactive Rose bottle. Tap to turn, drag to rotate, or lift its cap."></div>
+      <img class="poster" src="assets/rose.webp" loading="lazy" alt="Rose bottle" hidden>
+      <div class="shade"></div>
+      <button class="cap micro" aria-pressed="false">
+      <i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10l5-5 5 5M10 5v11"/></svg></i><span>Lift cap</span>
+    </button>
+      <h2 class="sign">Rose</h2>
+      <div class="purchase">
+        <div class="sequence"><a href="#iris" aria-label="View Iris"><svg viewBox="0 0 36 20"><path d="M35 10H2M11 1l-9 9 9 9"/></svg></a>
+        <p class="micro">Damask rose · Lychee · Musk</p>
+        <a href="#ambre" aria-label="View Ambre"><svg viewBox="0 0 36 20"><path d="M1 10h33M25 1l9 9-9 9"/></svg></a></div>
+        <div class="shop">
+        <div class="volumes" role="group" aria-label="Bottle size">
+          <button data-size="0" aria-pressed="false">30 ml</button>
+          <button data-size="1" aria-pressed="true">50 ml</button>
+          <button data-size="2" aria-pressed="false">100 ml</button>
+        </div>
+        <button class="add" data-add><span>Add to basket</span><i></i><span class="price">€95</span></button>
+      </div>
+      </div>
+    </section>
+  </article>
+
+  <article class="chapter ambre" aria-label="Ambre perfume">
+    <div class="ribbon" aria-hidden="true"><div> <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE <b>✧</b> VESPER <b>✧</b> EXTRAIT DE PARFUM <b>✧</b> N° 03 &nbsp; AMBRE</div></div>
+    <a class="banner" href="#ambre">
+      <img src="assets/ambre-note.webp" loading="lazy" decoding="async" alt=""/>
+      <div class="story">
+        <div class="micro">03 &nbsp; / &nbsp; Ambre</div>
+        <h2>Golden amber</h2><p>Saffron opens warm and dry. Amber deepens into a slow trail of vanilla.</p>
+        <span class="micro">Enter Ambre &nbsp; ↘</span>
+      </div>
+    </a>
+    <section class="stage solo" id="ambre" data-product="2" aria-label="Ambre 3D showroom">
+      <div class="set"></div><div class="illumination"></div>
+      <div class="hit" role="img" aria-label="Interactive Ambre bottle. Tap to turn, drag to rotate, or lift its cap."></div>
+      <img class="poster" src="assets/ambre.webp" loading="lazy" alt="Ambre bottle" hidden>
+      <div class="shade"></div>
+      <button class="cap micro" aria-pressed="false">
+      <i><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10l5-5 5 5M10 5v11"/></svg></i><span>Lift cap</span>
+    </button>
+      <h2 class="sign">Ambre</h2>
+      <div class="purchase">
+        <div class="sequence"><a href="#rose" aria-label="View Rose"><svg viewBox="0 0 36 20"><path d="M35 10H2M11 1l-9 9 9 9"/></svg></a>
+        <p class="micro">Amber · Saffron · Vanilla</p>
+        <a href="#iris" aria-label="View Iris"><svg viewBox="0 0 36 20"><path d="M1 10h33M25 1l9 9-9 9"/></svg></a></div>
+        <div class="shop">
+        <div class="volumes" role="group" aria-label="Bottle size">
+          <button data-size="0" aria-pressed="false">30 ml</button>
+          <button data-size="1" aria-pressed="true">50 ml</button>
+          <button data-size="2" aria-pressed="false">100 ml</button>
+        </div>
+        <button class="add" data-add><span>Add to basket</span><i></i><span class="price">€99</span></button>
+      </div>
+      </div>
+    </section>
+  </article>
+  <footer>
+    <a href="#collection" class="micro">Back to collection ↑</a>
+    <nav><a href="#iris">Iris</a><a href="#rose">Rose</a><a href="#ambre">Ambre</a></nav>
+  </footer>
+  <button id="light-open" class="utility micro" aria-label="Lighting controls" aria-controls="lighting" aria-expanded="false">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg><span>Lighting</span>
+  </button>
+  <aside id="lighting" aria-label="Lighting controls" hidden>
+    <div class="grip"><strong>Lighting</strong><span>⠿</span><button aria-label="Close lighting" id="light-close">×</button></div>
+    <nav class="tabs" aria-label="Choose a lighting scene"></nav>
+    <div class="sliders"></div>
+    <div class="actions">
+      <button id="save-light">Save</button><button id="copy-light">Copy JSON</button>
+      <button id="export-light">Export all</button>
+    </div>
+    <div class="bottom"><button id="undo-light">Revert</button><output id="feedback" aria-live="polite"></output><button id="reset-light">Default</button></div>
+    <textarea id="json" aria-label="Lighting JSON" readonly hidden></textarea>
+  </aside>
   <dialog id="bag" aria-labelledby="bag-title">
     <div class="bag-wrap">
       <div class="bag-title">
