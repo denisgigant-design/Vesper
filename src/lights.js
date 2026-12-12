@@ -24,9 +24,144 @@ const fields={
 };
 const all=Object.values(fields).flat();
 const initial=Object.fromEntries(all.map(([id,,v=100])=>[id,v]));
-const defaults=[{...initial,sign:0},{...initial,fill:111,rim:117,glassLight:107,neon:116,warmth:-14,smoke:103},
-  {...initial,density:104,capLight:96,fill:94,warmth:9,smoke:90,beam:89},
-  {...initial,warmth:22,density:97,rim:111,capLight:109,beam:113,smoke:96}];
+const defaults=[
+  {
+    "key": 100,
+    "angle": 0,
+    "elevation": 0,
+    "keyTemp": 0,
+    "fill": 100,
+    "rim": 100,
+    "glassLight": 100,
+    "shine": 100,
+    "liquid": 100,
+    "density": 100,
+    "transmission": 88,
+    "stemLight": 112,
+    "capLight": 100,
+    "metallic": 100,
+    "letterGlow": 100,
+    "exposure": 100,
+    "warmth": 0,
+    "glowHue": 0,
+    "neon": 100,
+    "sign": 0,
+    "beam": 75,
+    "beamX": 50,
+    "beamY": 45,
+    "shadow": 100,
+    "floorLight": 100,
+    "reflection": 100,
+    "smoke": 84,
+    "smokeLight": 100,
+    "speed": 82,
+    "response": 100,
+    "petals": 86,
+    "petalLight": 100
+  },
+  {
+    "key": 141,
+    "angle": 67,
+    "elevation": 8,
+    "keyTemp": -12,
+    "fill": 110,
+    "rim": 132,
+    "glassLight": 103,
+    "shine": 100,
+    "liquid": 104,
+    "density": 149,
+    "transmission": 138,
+    "stemLight": 157,
+    "capLight": 87,
+    "metallic": 128,
+    "letterGlow": 138,
+    "exposure": 108,
+    "warmth": -6,
+    "glowHue": -6,
+    "neon": 194,
+    "sign": 130,
+    "beam": 130,
+    "beamX": 46,
+    "beamY": 45,
+    "shadow": 120,
+    "floorLight": 170,
+    "reflection": 200,
+    "smoke": 120,
+    "smokeLight": 115,
+    "speed": 157,
+    "response": 109,
+    "petals": 104,
+    "petalLight": 142
+  },
+  {
+    "key": 106,
+    "angle": -100,
+    "elevation": 24,
+    "keyTemp": 53,
+    "fill": 106,
+    "rim": 181,
+    "glassLight": 71,
+    "shine": 152,
+    "liquid": 100,
+    "density": 144,
+    "transmission": 83,
+    "stemLight": 57,
+    "capLight": 73,
+    "metallic": 146,
+    "letterGlow": 101,
+    "exposure": 103,
+    "warmth": 28,
+    "glowHue": -27,
+    "neon": 220,
+    "sign": 166,
+    "beam": 129,
+    "beamX": 54,
+    "beamY": 19,
+    "shadow": 92,
+    "floorLight": 136,
+    "reflection": 200,
+    "smoke": 61,
+    "smokeLight": 160,
+    "speed": 166,
+    "response": 104,
+    "petals": 150,
+    "petalLight": 126
+  },
+  {
+    "key": 184,
+    "angle": 128,
+    "elevation": -35,
+    "keyTemp": 19,
+    "fill": 49,
+    "rim": 133,
+    "glassLight": 100,
+    "shine": 101,
+    "liquid": 87,
+    "density": 126,
+    "transmission": 183,
+    "stemLight": 112,
+    "capLight": 137,
+    "metallic": 122,
+    "letterGlow": 104,
+    "exposure": 101,
+    "warmth": 5,
+    "glowHue": 1,
+    "neon": 209,
+    "sign": 95,
+    "beam": 44,
+    "beamX": 55,
+    "beamY": 52,
+    "shadow": 96,
+    "floorLight": 130,
+    "reflection": 200,
+    "smoke": 116,
+    "smokeLight": 110,
+    "speed": 123,
+    "response": 103,
+    "petals": 150,
+    "petalLight": 159
+  }
+];
 const palette=[[1,.52,.52],[.71,.56,1.],[1,.34,.45],[1,.65,.27]];
 // Rotate both the CSS lights and the highlights reflected by the glass.
 // This colour matrix uses the same luminance weights as CSS hue-rotate.
@@ -46,7 +181,7 @@ const clean=(input,index)=>{
   return values;
 };
 function load(i){
-  try{return clean(JSON.parse(localStorage.getItem('vesper.lights.v2.'+names[i])),i);}
+  try{return clean(JSON.parse(localStorage.getItem('vesper.lights.v3.'+names[i])),i);}
   catch{return {...defaults[i]};}
 }
 const profiles=names.map((_,i)=>load(i));
@@ -137,7 +272,7 @@ grip.onlostpointercapture=()=>{dragging=null;};
 window.addEventListener('resize',keepOnScreen);
 function save(){
   try{
-    localStorage.setItem('vesper.lights.v2.'+names[index],JSON.stringify(profiles[index]));
+    localStorage.setItem('vesper.lights.v3.'+names[index],JSON.stringify(profiles[index]));
     dirty.delete(index);status.textContent='Saved here';
   }catch{status.textContent='Use Export all';}
 }
