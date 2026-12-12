@@ -1,24 +1,25 @@
 import { lightRig } from './materials.js';
 const $=selector=>document.querySelector(selector);
 const names=['collection','iris','rose','ambre'];
-const captions=['All','Iris','Rose','Ambre'];
+const captions=['Trio','Iris','Rose','Ambre'];
 const fields={
   'Studio lights':[
     ['key','Key light'],['angle','Key angle',0,-180,180],['elevation','Light height',0,-100,100],
-    ['fill','Fill light'],['rim','Rim light'],['glassLight','Glass brightness'],['shine','Reflections']
+    ['keyTemp','Key warmth',0,-100,100],['fill','Fill light'],['rim','Rim light'],['glassLight','Glass brightness'],['shine','Reflections']
   ],
   'Liquid & details':[
     ['liquid','Liquid light'],['density','Liquid depth',100,20,180],['transmission','Transmission',88,0,240],
-    ['stemLight','Spray stem',100,0,175],['capLight','Cap brightness'],['metallic','Metal lustre'],['letterGlow','Raised lettering']
+    ['stemLight','Spray stem',112,0,175],['capLight','Cap brightness'],['metallic','Metal lustre'],['letterGlow','Raised lettering']
   ],
   'Architecture & glow':[
     ['exposure','Backdrop exposure',100,15,175],['warmth','Warmth',0,-100,100],
-    ['neon','Neon bloom',100,0,220],['sign','Sign glow',95,0,210],
-    ['beam','Stage beam',75,0,240],['floorLight','Floor bounce'],['reflection','Floor reflection']
+    ['glowHue','Glow hue shift',0,-180,180],['neon','Neon bloom',100,0,220],['sign','Sign glow',95,0,210],
+    ['beam','Stage beam',75,0,240],['beamX','Beam horizontal',50,0,100],['beamY','Beam vertical',45,0,100],
+    ['shadow','Contact shadow'],['floorLight','Floor bounce'],['reflection','Floor reflection']
   ],
   'Atmosphere':[
     ['smoke','Smoke density',84,0,190],['smokeLight','Smoke light'],
-    ['speed','Drift speed',82,0,210],['response','Touch glow',100,0,200],['petals','Petals & dust',86,0,150]
+    ['speed','Drift speed',82,0,210],['response','Touch glow',100,0,200],['petals','Petals & dust',86,0,150],['petalLight','Petal light']
   ]
 };
 const all=Object.values(fields).flat();
@@ -27,6 +28,16 @@ const defaults=[{...initial,sign:0},{...initial,fill:111,rim:117,glassLight:107,
   {...initial,density:104,capLight:96,fill:94,warmth:9,smoke:90,beam:89},
   {...initial,warmth:22,density:97,rim:111,capLight:109,beam:113,smoke:96}];
 const palette=[[1,.52,.52],[.71,.56,1.],[1,.34,.45],[1,.65,.27]];
+// Rotate both the CSS lights and the highlights reflected by the glass.
+// This colour matrix uses the same luminance weights as CSS hue-rotate.
+const inks=[[255,170,155],[197,165,255],[255,83,119],[255,168,50]];
+const hues=[];
+function shift(rgb,degrees,max){
+  const [r,g,b]=rgb,rad=degrees*Math.PI/180,c=Math.cos(rad),s=Math.sin(rad);
+  const y=.213*r+.715*g+.072*b;
+  return [y+c*(r-y)+s*(b-y),y+c*(g-y)+s*(.143*r+.14*g-.283*b),
+    y+c*(b-y)+s*(y-r)].map(t=>Math.max(0,Math.min(t,max)));
+}
 const clean=(input,index)=>{
   const values={...defaults[index]};
   for(const [k,,,min=0,max=200] of all){
@@ -46,6 +57,11 @@ const tabs=panel.querySelector('.tabs'),sliders=panel.querySelector('.sliders');
 const dirty=new Set();
 function applySurface(i){
   const root=zones[i],p=profiles[i];
+  hues[i]=shift(palette[i],p.glowHue,1);
+  root.style.setProperty('--ink',shift(inks[i],p.glowHue,255).map(Math.round).join(' '));
+  root.style.setProperty('--hue',p.glowHue+'deg');
+  root.style.setProperty('--beam-x',p.beamX+'%');
+  root.style.setProperty('--beam-y',p.beamY+'%');
   for(const key of ['exposure','neon','beam','response','sign'])root.style.setProperty('--'+key,String(p[key]/100));
   root.style.setProperty('--warm',Math.max(0,p.warmth)*.003);
   root.style.setProperty('--cool',Math.max(0,-p.warmth)*.003);
@@ -57,7 +73,7 @@ export function illuminate(i,agitation){
   }
   lightRig.angle.value=p.angle*Math.PI/180;
   lightRig.elevation.value=p.elevation*.009;
-  lightRig.room.value.fromArray(palette[i]);
+  lightRig.room.value.fromArray(hues[i]);
   lightRig.motion.value=agitation;
   return p;
 }
@@ -82,7 +98,6 @@ function populate(){
       }
     });
     for(const [id,title,,low=0,high=200] of entries){
-      if(index===0&&id==='sign')continue;
       const row=document.createElement('label'),range=document.createElement('input'),out=document.createElement('output');
       row.textContent=title;range.type='range';range.min=low;range.max=high;range.step=1;
       range.name=id;range.setAttribute('aria-label',title);

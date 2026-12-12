@@ -118,17 +118,19 @@ export function grounding(id){
   const tone=[[.66,.35,1],[1,.035,.075],[1,.37,.025]][id];
   const ground=new Mesh(new PlaneGeometry(4.9,4.7),new ShaderMaterial({
     transparent:true,depthWrite:false,
-    uniforms:{floorLight:lightRig.floorLight,tint:{value:new Vector3(...tone)}},vertexShader:plane,fragmentShader:/* glsl */`
-    uniform vec3 tint;uniform float floorLight;
+    uniforms:{shadow:lightRig.shadow,floorLight:lightRig.floorLight,tint:{value:new Vector3(...tone)}},vertexShader:plane,fragmentShader:/* glsl */`
+    uniform vec3 tint;uniform float floorLight,shadow;
     varying vec2 v;
     void main(){
       vec2 p=v-.5;
       float d=length(p*vec2(3.2,5.));
       float a=exp(-d*d*1.42);
-      float shadow=exp(-dot(p,p*vec2(25.,60.)))*.95;
+      float contact=exp(-dot(p,p*vec2(25.,60.)))*.95;
       float light=.51*exp(-pow(abs(d-.68)*3.1,2.))*smoothstep(-.03,.16,-p.y);
       light+=.38*exp(-pow(abs(d-.57)*4.,2.));
-      gl_FragColor=vec4(tint*light*floorLight, min(1.,a+shadow));
+      float opacity=min(1.,a+contact);
+      float alpha=opacity*clamp(max(shadow,smoothstep(.0,.45,light*floorLight)),0.,2.);
+      gl_FragColor=vec4(tint*light*floorLight*opacity/max(.001,min(1.,alpha)),min(1.,alpha));
     }`
   }));
   ground.rotation.x=-Math.PI*.5;ground.position.y=-.006;
@@ -147,7 +149,7 @@ export function petalDrift(scene){
   geo.computeVertexNormals();
   const items=Array.from({length:15},(_,i)=>{
     const mat=new ShaderMaterial({side:DoubleSide,transparent:true,depthWrite:false,uniforms:{
-      fade:{value:1},tint:{value:new Vector3(...(i%4===0?[1,.61,.58]:i%4===1?[.72,.27,.39]:[.86,.07,.17]))}
+      petalLight:lightRig.petalLight,fade:{value:1},tint:{value:new Vector3(...(i%4===0?[1,.61,.58]:i%4===1?[.72,.27,.39]:[.86,.07,.17]))}
     },vertexShader:/* glsl */`
       varying vec3 n;
       varying vec2 v;
@@ -157,13 +159,13 @@ export function petalDrift(scene){
       }`,fragmentShader:/* glsl */`
       varying vec3 n;
       varying vec2 v;
-      uniform float fade;
+      uniform float fade,petalLight;
       uniform vec3 tint;
       void main(){
         float light=dot(normalize(n),normalize(vec3(.32,.68,.38)));
         float ridge=.94+.055*sin(v.x*76.+sin(v.y*5.));
         vec3 c=tint*(.37+.69*abs(light))*ridge*(.54+.55*v.y)+.23*pow(abs(light),11.);
-        gl_FragColor=vec4(c,fade);
+        gl_FragColor=vec4(c*petalLight,fade);
       }`
     });
     let m=new Mesh(geo,mat);

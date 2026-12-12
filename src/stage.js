@@ -37,7 +37,7 @@ export function stage(ui){
     return {i,node,id,cap:node.querySelector('.cap'),zone:node.querySelector('.hit'),
       position:id,destination:id,origin:id,travel:1,burst:0,smokeAge:7*i,
       intro:i||paused?1:0,arrived:false,turn:null,
-      poses:bottles.map(()=>({lift:0,opened:false,angle:0,velocity:0,twist:0,target:0}))};
+      poses:bottles.map(()=>({lift:0,opened:false,angle:0,velocity:0,twist:0}))};
   });
 
   function invalidate(){if(!raf&&active)raf=requestAnimationFrame(animate);}
@@ -87,16 +87,13 @@ export function stage(ui){
     v.travel=0;v.turn=null;
     for(const p of v.poses){
       p.opened=false;p.angle=paused?0:norm(p.angle);p.velocity=0;
-      p.target=0;p.twist=norm(p.twist);
     }
     state(v);ui.changed(id);
     // Allow the selection to clear its neighbour, then turn exactly once.
-    if(!paused)whirl(v,.25);
-    wake(v);
+    if(!paused)whirl(v,.25);else wake(v);
   }
   function toggle(v){
     const p=v.poses[v.id];p.opened=!p.opened;
-    p.target=p.opened?TAU:0;
     state(v);ui.lid(p.opened);wake(v);
   }
   function update(v,dt){
@@ -120,8 +117,8 @@ export function stage(ui){
       const turn=v.turn;
       turn.t=paused?1:Math.min(1,turn.t+dt/1.79);
       const f=ease(Math.max(0,turn.t));
-      turn.p.angle=turn.start*(1-f)+TAU*f;
-      if(turn.t===1){turn.p.angle=0;v.turn=null;}
+      turn.p.angle=turn.start+TAU*f;
+      if(turn.t===1){turn.p.angle=paused?0:turn.start;v.turn=null;}
     }
   }
   function pose(v){
@@ -166,12 +163,14 @@ export function stage(ui){
     }
   }
   function draw(v,dt,rect){
-    const settings=illuminate(v.i,v.burst);
     update(v,dt);pose(v);
+    const settings=illuminate(v.i,v.burst);
     if(!paused)v.smokeAge+=dt*settings.speed/100;
     const fx=smoke.uniforms;
     fx.time.value=v.smokeAge;fx.gust.value=v.burst*settings.response/100;
-    fx.tint.value.fromArray(accents[v.id]);fx.amount.value=settings.smoke/100;
+    fx.tint.value.fromArray(accents[v.id]);
+    if(settings.glowHue)fx.tint.value.lerp(lightRig.room.value,Math.min(1,Math.abs(settings.glowHue)/66));
+    fx.amount.value=settings.smoke/100;
     fx.brightness.value=settings.smokeLight/100;fx.level.value=v.ground;fx.solo.value=+!!v.i;
     lightRig.reflection.value*=v.i?.26:1;
     petals(clock.value,w/v.unit,v.ground*h/v.unit,v.burst,v.i,settings.petals/100);
@@ -179,7 +178,7 @@ export function stage(ui){
     renderer.setViewport(0,y,w,h);
     renderer.setScissor(0,Math.max(0,y),w,Math.max(1,h-Math.abs(y)));
     renderer.setScissorTest(true);
-    smoke.draw(renderer);
+    smoke.draw(renderer,(v.i*3+v.id)*360+settings.glowHue);
     renderer.render(scene,camera);
   }
   function animate(now){

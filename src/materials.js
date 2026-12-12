@@ -3,7 +3,7 @@ import { ShaderMaterial, Vector3 } from 'three';
 // The same virtual studio is reflected in the glass, the metalwork and the onyx.
 // Shader palettes use display colours. The canvas composites on top of the set.
 export const lightRig=Object.fromEntries(['key','fill','rim','shine','liquid','density','metallic','letterGlow','stemLight','reflection','floorLight','glassLight','capLight','transmission','smokeLight'].map(k=>[k,{value:1}]));
-Object.assign(lightRig,{angle:{value:0},elevation:{value:0},motion:{value:0},neon:{value:1},room:{value:new Vector3(1,.79,.78)}});
+Object.assign(lightRig,{petalLight:{value:1},shadow:{value:1},keyTemp:{value:0},angle:{value:0},elevation:{value:0},motion:{value:0},neon:{value:1},room:{value:new Vector3(1,.79,.78)}});
 export const clock = { value: 0 };
 const vertexShader = /* glsl */`
 varying vec3 wp, lp, wn, ln;
@@ -16,7 +16,7 @@ void main(){
 }`;
 const studio = /* glsl */`
 uniform float time,key,fill,rim,shine,liquid,density,metallic,letterGlow,stemLight,reflection,floorLight,glassLight,capLight,transmission;
-uniform float angle,elevation,motion,neon;
+uniform float angle,elevation,motion,neon,keyTemp;
 uniform vec3 room;
 varying vec3 wp,lp,wn,ln;
 float sat(float v){return clamp(v,0.,1.);}
@@ -27,18 +27,19 @@ float band(float x, float a, float b, float w){
 }
 // Tall silk strips, dark flags, pin lights and overhead diffusion.
 vec3 studio(vec3 r, float rough){
-    float x=atan(r.x,r.z)+.058*sin(.73*time)+angle;
+    float x=mod(atan(r.x,r.z)+.058*sin(.73*time)+angle+3.14159265,6.28318531)-3.14159265;
+    vec3 lamp=key*vec3(1.+.42*keyTemp,1.-.09*abs(keyTemp),1.-.6*keyTemp);
     float y=r.y+elevation;
     float w=.007+rough*.13;
     vec3 ivory=mix(vec3(1.,.88,.75),room,.195);
     vec3 light=vec3(.039,.017,.024)+vec3(.20,.045,.052)*g(y+.43,.29);
     light+=fill*vec3(.87,.86,1.)*(.46*g(x+.71,.39)+1.55*band(x,-1.23,-.93,w)+1.9*g(x+.94,.018+w))*g(y-.11,.8);
-    light+=key*ivory*(.62*band(x,.52,.96,w*2.)+.89*g(x-.68,.18)+2.25*g(x-.51,.016+w))*g(y-.3,.65);
+    light+=lamp*ivory*(.62*band(x,.52,.96,w*2.)+.89*g(x-.68,.18)+2.25*g(x-.51,.016+w))*g(y-.3,.65);
     light+=rim*ivory*(.91*band(x,1.52,1.89,w)+1.6*band(x,2.38,2.58,w)+1.35*g(x+2.35,.20));
     light+=rim*vec3(.85,.89,1.)*(1.9*band(x,-1.98,-1.91,w)+1.22*g(x+2.71,.075+w));
-    light+=key*ivory*(1.35*band(y,.52,.73,w)*(.2+.8*g(x,.96))+1.68*g(y-.88,.05+w)+.63*g(y+.72,.12));
+    light+=lamp*ivory*(1.35*band(y,.52,.73,w)*(.2+.8*g(x,.96))+1.68*g(y-.88,.05+w)+.63*g(y+.72,.12));
     light+=vec3(1.,.73,.50)*2.6*g(y+.34,w+.014)*g(x-2.1,1.6);
-    light+=key*vec3(1.,.83,.76)*3.2*g(y-.34,.06+w)*g(x+.56,.12+w);
+    light+=lamp*vec3(1.,.83,.76)*3.2*g(y-.34,.06+w)*g(x+.56,.12+w);
     light+=room*neon*(.45*g(x-2.95,.25)+.38*g(y+.72,.13)+.32*g(x+1.31,.074));
     return light;
 }
